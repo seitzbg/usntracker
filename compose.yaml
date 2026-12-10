@@ -1,0 +1,15 @@
+services:
+  usntracker:
+    image: ghcr.io/seitzbg/usntracker:latest
+    # build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      USN_DAILY_AT: "06:30"          # UTC
+      USN_REFRESH_COOLDOWN: "600"    # seconds between manual refreshes
+    volumes:
+      - usntracker-data:/data
+
+volumes:
+  usntracker-data: {}

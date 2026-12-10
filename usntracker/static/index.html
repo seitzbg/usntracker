@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ubuntu security notices per month</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main class="viz-root">
+  <header>
+    <h1>Ubuntu security notices per month</h1>
+    <p class="lede" id="lede">Loading&hellip;</p>
+    <p class="lede" id="current" hidden></p>
+    <p class="warn" id="warning" hidden></p>
+  </header>
+
+  <div class="toolbar">
+    <span class="muted" id="updated"></span>
+    <span class="toolbar-right">
+      <span class="muted" id="refresh-note" role="status"></span>
+      <button type="button" id="refresh">Refresh now</button>
+    </span>
+  </div>
+
+  <section class="tiles" aria-label="Summary">
+    <div class="card"><p class="label">Notices, full months</p><p class="num" id="t-total">&mdash;</p><p class="sub" id="t-range"></p></div>
+    <div class="card"><p class="label">Average per month</p><p class="num" id="t-avg">&mdash;</p><p class="sub">over the same full months</p></div>
+    <div class="card"><p class="label">Latest 12 months vs prior 12</p><p class="num" id="t-change">&mdash;</p><p class="sub" id="t-change-sub"></p></div>
+    <div class="card"><p class="label">Busiest full month</p><p class="num" id="t-peak">&mdash;</p><p class="sub" id="t-peak-month"></p></div>
+  </section>
+
+  <section class="card">
+    <h2>Notices published per month</h2>
+    <div class="chart" id="chart"></div>
+    <p class="legend">
+      <span class="key"><span class="swatch swatch-muted"></span>Current month, incomplete</span>
+      <span class="key"><span class="swatch swatch-line"></span>Average of the full months</span>
+    </p>
+  </section>
+
+  <details>
+    <summary>Monthly counts as a table</summary>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th scope="col">Month</th><th scope="col">USN</th><th scope="col">LSN</th><th scope="col">Total</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <footer class="muted">
+    <p>A notice is one USN (Ubuntu Security Notice) or LSN (kernel Livepatch Security Notice) listed at
+    <a href="https://ubuntu.com/security/notices" rel="noopener">ubuntu.com/security/notices</a>, counted by its published
+    date in UTC. Follow-up notices such as USN-1234-2 count separately, so one vulnerability fixed across several
+    kernel flavours can produce many notices.</p>
+    <p>Counts update automatically once a day at <span id="daily-at">&mdash;</span> UTC. The upstream list can skip
+    notices in a single read, so a count may rise slightly on a later update.</p>
+  </footer>
+</main>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

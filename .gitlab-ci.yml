@@ -1,0 +1,5 @@
+test:
+  image: python:3.13-alpine
+  tags: [ubuntu-26.04-amd64]
+  script:
+    - python -m unittest -v

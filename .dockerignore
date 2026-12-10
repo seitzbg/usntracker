@@ -1,0 +1,6 @@
+.git
+.github
+.gitlab-ci.yml
+tests
+**/__pycache__
+*.db*
