@@ -17,14 +17,18 @@ count separately.
 - **On demand.** The "Refresh now" button, or `POST /api/refresh`, reads only the
   newest pages. Refreshes are limited to one every `USN_REFRESH_COOLDOWN`
   seconds for all visitors together, because each one queries ubuntu.com.
-- **First start.** With an empty database the app reads the whole window twice.
-  This takes several minutes, and the page says the counts are incomplete until
-  it finishes.
+- **First start.** With an empty database the app runs a full sync straight
+  away. This takes several minutes, and the page says the counts are incomplete
+  until it finishes.
 
-The upstream list is paged 20 notices at a time, and a single read through it
-can skip a few. The app never deletes a notice it has seen, so repeated syncs
-converge on the full set. A month's count can therefore rise slightly on a
-later sync.
+ubuntu.com serves the list 20 notices at a time from a cache, and can hand out
+a stale page while it refreshes that page in the background. Pages of different
+ages disagree about offsets, so a single read through the list can skip
+notices. Every sync therefore reads twice: the first read triggers the
+refreshes and the second picks up the result. The app also never deletes a
+notice it has seen, so later syncs fill any remaining gap. A month's count can
+therefore rise slightly on a later sync, and a refresh can lag a new notice by
+a few minutes.
 
 ## Run it
 

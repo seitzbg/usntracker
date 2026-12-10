@@ -126,6 +126,22 @@ class StatsTest(TempStore):
         self.assertTrue(result["months"][-1]["partial"])
 
 
+class TrackerTest(TempStore):
+    def test_a_sync_reads_twice_so_a_stale_first_read_is_corrected(self):
+        notices = history(60)
+        reads = []
+
+        def fetch(offset):
+            # The first walk sees a stale list that hides one notice.
+            first_walk = reads.count(0) < 2 if offset else not reads.count(0)
+            reads.append(offset)
+            return paged(notices, drop={"USN-8990-1"} if first_walk else ())(offset)
+
+        tracker = Tracker(self.store, fetch, clock=lambda: NOW, pause=lambda: None, pass_gap=0)
+        self.assertTrue(tracker.run("full"))
+        self.assertEqual(self.store.count(), 60)
+
+
 class SchedulerTest(unittest.TestCase):
     def test_next_run_is_today_or_tomorrow(self):
         self.assertEqual(seconds_until("12:30", NOW), 1800)
@@ -143,7 +159,7 @@ class ServerTest(TempStore):
             self.release.wait(5)
             return fetch(offset)
 
-        self.tracker = Tracker(self.store, gated_fetch, cooldown=600, clock=lambda: NOW, pause=lambda: None)
+        self.tracker = Tracker(self.store, gated_fetch, cooldown=600, clock=lambda: NOW, pause=lambda: None, pass_gap=0)
         self.server = make_server(self.tracker, "127.0.0.1", 0, "06:30")
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.server_close)

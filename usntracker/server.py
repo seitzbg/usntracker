@@ -40,8 +40,11 @@ def iso(moment):
 class Tracker:
     """Owns the store and makes sure only one sync runs at a time."""
 
-    def __init__(self, store, fetch=fetch_page, *, cooldown=600, clock=utcnow, pause=lambda: time.sleep(0.2)):
+    def __init__(
+        self, store, fetch=fetch_page, *, cooldown=600, clock=utcnow, pause=lambda: time.sleep(0.2), pass_gap=5.0
+    ):
         self.store = store
+        self.pass_gap = pass_gap
         self.fetch = fetch
         self.cooldown = cooldown
         self.clock = clock
@@ -57,15 +60,23 @@ class Tracker:
     def needs_initial_sync(self):
         return self.store.get_meta("last_full_at") is None
 
-    def run(self, mode, passes=1):
-        """Run a sync now, waiting for any sync already in progress to finish."""
+    def run(self, mode, passes=2):
+        """Run a sync now, waiting for any sync already in progress to finish.
+
+        Upstream serves pages from a cache and may hand out a stale copy while
+        it refreshes in the background. Pages of different ages disagree about
+        offsets, so one walk can skip notices. The first pass triggers those
+        refreshes and the second reads the result.
+        """
         with self._run_lock:
             with self._state_lock:
                 self._running = {"mode": mode, "pages": 0, "added": 0}
                 self._last_started = self.clock()
             try:
                 pages = added = 0
-                for _ in range(passes):
+                for index in range(passes):
+                    if index and self.pass_gap:
+                        time.sleep(self.pass_gap)
 
                     def progress(result, pages=pages, added=added):
                         with self._state_lock:
@@ -149,8 +160,7 @@ def seconds_until(daily_at, now):
 def run_scheduler(tracker, daily_at, stop):
     """Catch up at startup, then run a full sync every day at daily_at (UTC)."""
     if tracker.needs_initial_sync():
-        # Two passes: a single walk over the upstream list can skip notices.
-        tracker.run("full", passes=2)
+        tracker.run("full")
     else:
         last_full = datetime.strptime(tracker.store.get_meta("last_full_at"), "%Y-%m-%dT%H:%M:%SZ")
         if tracker.clock() - last_full.replace(tzinfo=timezone.utc) > timedelta(hours=24):

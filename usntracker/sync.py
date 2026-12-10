@@ -1,8 +1,9 @@
 """Walks the notice list and stores what it finds.
 
-The upstream list is paged 20 at a time and a walk over it can skip a few
-notices, so one pass is not guaranteed complete. Stored notices are never
-deleted, which makes repeated passes converge on the full set.
+The upstream list is paged 20 at a time and served from a cache, so pages read
+in one walk can be of different ages and skip a few notices between them. One
+pass is therefore not guaranteed complete. Stored notices are never deleted,
+which makes repeated passes converge on the full set.
 """
 
 from dataclasses import dataclass
